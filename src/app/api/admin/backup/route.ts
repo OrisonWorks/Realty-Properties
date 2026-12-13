@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 
 export const maxDuration = 60;
 
-/** Downloads a JSON export of every table (admin only). Password hashes are excluded. */
+/** Downloads a JSON export of every table (admin only). Password hashes and reset tokens are excluded. */
 export async function GET() {
   const { user, error } = await apiUser();
   if (error) return error;
@@ -13,6 +13,7 @@ export async function GET() {
 
   const tables: Record<string, unknown[]> = {};
   for (const model of Object.values(Prisma.ModelName)) {
+    if (model === "PasswordResetToken") continue; // short-lived secrets, not business data
     const key = (model.charAt(0).toLowerCase() + model.slice(1)) as keyof typeof db;
     const delegate = db[key] as unknown as { findMany: (args?: object) => Promise<Record<string, unknown>[]> };
     const rows = await delegate.findMany();

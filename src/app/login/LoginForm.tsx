@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { User, Lock, Eye, EyeOff, ArrowRight, Home, Settings } from "lucide-react";
 import { loginAction } from "@/lib/actions/auth";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -21,6 +22,9 @@ export function LoginForm({ next }: { next: string }) {
         <button type="button" onClick={() => setShow((s) => !s)} className="absolute top-2.5 right-3 text-muted" aria-label="Toggle password visibility">
           {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
         </button>
+      </div>
+      <div className="-mt-1 text-right">
+        <Link href="/forgot-password" className="text-xs font-semibold text-brand hover:underline">Forgot password?</Link>
       </div>
       <SubmitButton className="btn-primary w-full py-2.5">
         Login <ArrowRight className="h-4 w-4" />

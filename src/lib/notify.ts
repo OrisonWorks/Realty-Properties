@@ -16,6 +16,9 @@ function getTransporter() {
   return transporter;
 }
 
+/** True when SMTP is configured, i.e. emails are actually delivered. */
+export const emailEnabled = () => Boolean(process.env.SMTP_HOST);
+
 /** Sends an email via SMTP, or logs it to the console when SMTP is not configured. Never throws. */
 export async function sendEmail(to: string, subject: string, text: string) {
   const t = getTransporter();
@@ -47,6 +50,12 @@ export async function notifyTenant(tenantId: string, n: Note) {
     const t = await db.tenant.findUnique({ where: { id: tenantId } });
     if (t?.email) await sendEmail(t.email, n.title, n.body);
   }
+}
+
+/** Notify every active system administrator. */
+export async function notifyAdmins(n: Note) {
+  const admins = await db.user.findMany({ where: { role: "ADMIN", active: true } });
+  await Promise.all(admins.map((u) => notifyUser(u.id, n)));
 }
 
 /** Notify every active manager/admin. */
