@@ -1,0 +1,282 @@
+// Realty Project Sales — Property Management System
+// SQLite for development; switch provider to "postgresql" for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// role: TENANT | MANAGER | ADMIN
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String
+  active       Boolean  @default(true)
+  tenantId     String?  @unique
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  lastLoginAt  DateTime?
+
+  notifications Notification[]
+  replies       QueryReply[]
+  auditLogs     AuditLog[]
+}
+
+model Property {
+  id              String   @id @default(cuid())
+  name            String
+  location        String
+  address         String   @default("")
+  description     String   @default("")
+  type            String   @default("Retail Mall")
+  status          String   @default("ACTIVE") // ACTIVE | INACTIVE
+  imagePath       String?
+  managementSince DateTime @default(now())
+  createdAt       DateTime @default(now())
+
+  units      Unit[]
+  notices    Notice[]
+  queries    Query[]
+  compliance ComplianceRecord[]
+  ledger     LedgerEntry[]
+}
+
+model Unit {
+  id            String   @id @default(cuid())
+  propertyId    String
+  property      Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  code          String   // e.g. "A1"
+  sqm           Float
+  monthlyRent   Float
+  serviceCharge Float    @default(0)
+  leases        Lease[]
+
+  @@unique([propertyId, code])
+}
+
+// status: ACTIVE | INACTIVE
+model Tenant {
+  id            String   @id @default(cuid())
+  accountNo     String   @unique
+  businessName  String
+  businessType  String   @default("")
+  contactPerson String   @default("")
+  primaryPhone  String   @default("")
+  altPhone      String   @default("")
+  email         String
+  status        String   @default("ACTIVE")
+  since         DateTime @default(now())
+  createdAt     DateTime @default(now())
+
+  user           User?
+  leases         Lease[]
+  invoices       Invoice[]
+  payments       Payment[]
+  queries        Query[]
+  changeRequests ChangeRequest[]
+  salesReports   SalesReport[]
+}
+
+// status: ACTIVE | EXPIRED | TERMINATED
+model Lease {
+  id            String   @id @default(cuid())
+  agreementNo   String   @unique
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  unitId        String
+  unit          Unit     @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  startDate     DateTime
+  endDate       DateTime
+  monthlyRent   Float
+  serviceCharge Float    @default(0)
+  status        String   @default("ACTIVE")
+  documentPath  String?
+  createdAt     DateTime @default(now())
+  invoices      Invoice[]
+}
+
+// status: UNPAID | PARTIAL | PAID | VOID
+model Invoice {
+  id          String   @id @default(cuid())
+  number      String   @unique
+  tenantId    String
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  leaseId     String?
+  lease       Lease?   @relation(fields: [leaseId], references: [id], onDelete: SetNull)
+  period      String   // YYYY-MM
+  description String
+  amount      Float
+  amountPaid  Float    @default(0)
+  dueDate     DateTime
+  status      String   @default("UNPAID")
+  issuedAt    DateTime @default(now())
+  paidAt      DateTime? // when fully settled (FIFO allocation)
+
+  @@unique([leaseId, period])
+}
+
+// method: VISA | BANK_TRANSFER | MOBILE_MONEY | CASH | CHEQUE | OTHER
+// status: PENDING | COMPLETED | FAILED
+// channel: ONLINE (tenant portal) | MANUAL (recorded by manager)
+model Payment {
+  id           String    @id @default(cuid())
+  receiptNo    String?   @unique
+  tenantId     String
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  amount       Float
+  method       String
+  channel      String    @default("ONLINE")
+  reference    String    @default("")
+  providerRef  String?
+  phone        String?
+  status       String    @default("PENDING")
+  notes        String    @default("")
+  recordedById String?
+  createdAt    DateTime  @default(now())
+  paidAt       DateTime?
+}
+
+// propertyId null => all properties. status: ACTIVE | ARCHIVED (expired is derived)
+model Notice {
+  id             String    @id @default(cuid())
+  number         String    @unique
+  title          String
+  type           String    // General | Maintenance | Safety | Compliance | Rent
+  message        String
+  propertyId     String?
+  property       Property? @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  audience       String    @default("ALL_TENANTS") // ALL_TENANTS | IN_ARREARS
+  publishedAt    DateTime  @default(now())
+  expiresAt      DateTime?
+  status         String    @default("ACTIVE")
+  attachmentPath String?
+  createdById    String?
+}
+
+// status: OPEN | IN_PROGRESS | RESOLVED ; priority: LOW | MEDIUM | HIGH
+model Query {
+  id         String       @id @default(cuid())
+  ref        String       @unique
+  tenantId   String
+  tenant     Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  propertyId String?
+  property   Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  type       String
+  subject    String
+  message    String
+  priority   String       @default("MEDIUM")
+  status     String       @default("OPEN")
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  replies    QueryReply[]
+}
+
+model QueryReply {
+  id        String   @id @default(cuid())
+  queryId   String
+  query     Query    @relation(fields: [queryId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  message   String
+  createdAt DateTime @default(now())
+}
+
+// status: PENDING | APPROVED | DECLINED
+model ChangeRequest {
+  id           String    @id @default(cuid())
+  tenantId     String
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  field        String    // businessName | businessType
+  oldValue     String
+  newValue     String
+  reason       String    @default("")
+  status       String    @default("PENDING")
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+model SalesReport {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  period    String   // YYYY-MM
+  amount    Float
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, period])
+}
+
+model ComplianceType {
+  id          String             @id @default(cuid())
+  name        String             @unique
+  description String             @default("")
+  records     ComplianceRecord[]
+}
+
+// status: COMPLIANT | PENDING | NOT_COMPLIANT
+model ComplianceRecord {
+  id               String         @id @default(cuid())
+  propertyId       String
+  property         Property       @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  complianceTypeId String
+  complianceType   ComplianceType @relation(fields: [complianceTypeId], references: [id], onDelete: Cascade)
+  status           String         @default("PENDING")
+  dueDate          DateTime
+  certificatePath  String?
+  notes            String         @default("")
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([propertyId, complianceTypeId])
+}
+
+// Non-rent property income and expenses for the property statement.
+// kind: INCOME | EXPENSE
+model LedgerEntry {
+  id          String   @id @default(cuid())
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  period      String   // YYYY-MM
+  kind        String
+  category    String
+  description String
+  amount      Float
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Setting {
+  key   String @id
+  value String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  details   String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Counter {
+  name  String @id
+  value Int    @default(0)
+}

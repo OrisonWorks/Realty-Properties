@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Realty Project Sales – Property Management System
 
-## Getting Started
+A web portal for managing multiple properties, built from *Property Management System – Business Specifications* (D. Daka, 11/12/2026).
 
-First, run the development server:
+There is **one login page**. After sign-in, the system sends each user to the area for their role:
+
+| Role | Area | Can do |
+|---|---|---|
+| **Tenant** | `/tenant` | Dashboard, My Details (change requests that need approval), Account Details (invoices, receipts, payment history, statement, PDF downloads), Make Payment (Visa, bank transfer, MTN/Airtel mobile money), Notices & Queries |
+| **Property Manager** | `/manager` | Dashboard, Properties (per property: overview, units, tenant list, tenant profiles, finances & compliance, notices & queries), Accounts, Notices & Queries, Reports & Compliance, Approvals |
+| **System Administrator** | `/manager` + Settings | Everything a manager can do, plus Settings: company info, users & roles, compliance types, automation, payment details, integrations, backups, audit log |
+
+## Quick start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run setup          # create the SQLite database + load demo data
+npm run dev            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+All demo logins use the password **`Password123!`**:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Role | Email |
+|---|---|
+| System Administrator | `admin@realtyprojectsales.co.zm` |
+| Property Manager | `manager@realtyprojectsales.co.zm` |
+| Tenant (ABC Electronics) | `abc@abcretail.co.zm` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run db:seed` wipes the database and reloads the demo data at any time.
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
+- **Next.js 15** (App Router, server components, server actions) with TypeScript and Tailwind CSS 4
+- **Prisma 6**: SQLite in development. For production, set `provider = "postgresql"` in `prisma/schema.prisma` and change `DATABASE_URL`.
+- **Auth**: bcrypt password hashes and a signed, httpOnly JWT session cookie (`jose`). Roles are enforced in middleware and again in every page, action and API route.
+- **PDFs** (invoices, receipts, statements, reports) are generated on the server with `pdfkit`. Charts use `recharts`. Emails are sent with `nodemailer`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How the money works
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Balance** = invoices − completed payments. A positive balance means money is owed; a negative balance is a credit (paid ahead).
+- **Arrears** are only the unpaid amounts on invoices *past their due date*. Arrears show in red and credit in blue, as the spec asks. A bill that is issued but not yet due shows neutrally as "Amount Due".
+- Payments are applied to the **oldest invoices first**. Every invoice records its status (Unpaid, Part Paid, Paid) and when it was fully paid. On-time collection rates and the average collection period are calculated from those records.
+- **Payments made outside the portal** (cash, cheque, direct deposit) are recorded on the tenant's profile. This issues a receipt immediately. Payments can be reversed and invoices voided; allocations are recalculated automatically.
+- **Bank transfers** made through the portal stay *Pending* until a manager confirms that the money has arrived (*Accounts → Bank Transfers Awaiting Confirmation*).
 
-## Deploy on Vercel
+## Automation (daily)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+`GET /api/cron` with the header `Authorization: Bearer $CRON_SECRET` runs the daily tasks. An admin can also run them from *Settings → Notifications & Alerts*. Running them more than once never creates duplicates. Each task can be switched on or off in Settings:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- creates the monthly invoice for every active lease (due on the configured day of the month)
+- sends rent reminders N days before the due date
+- sends overdue notices to tenants, plus a summary to managers
+- sends compliance expiry alerts, and marks expired items *Not Compliant*
+- marks leases *Expired* when their end date has passed
+
+Schedule it once a day, for example with Windows Task Scheduler, cron, or your host's scheduler.
+
+## Payments: going live
+
+The app ships with a **sandbox gateway**, so the whole flow works for demos with no real money involved. To take real card and mobile money payments:
+
+1. Pick a Zambian gateway that supports Visa and MTN/Airtel mobile money (for example DPO Pay, Flutterwave or Lenco).
+2. Implement the `PaymentProvider` interface in `src/lib/payments.ts`. You need `initiate()` (which returns the gateway checkout URL) and `verifyWebhook()`. Register the provider in `PROVIDERS`.
+3. Set `PAYMENT_PROVIDER` and the gateway keys in `.env`, and point the gateway's webhook at `POST /api/payments/webhook`.
+
+## Email
+
+Set the `SMTP_*` variables in `.env`. Until they are set, emails (login details, invoices, receipts, reminders, notices) are printed to the server console instead of being sent.
+
+## Testing
+
+Start the app with `npm run build && npx next start -p 3100`, then run:
+
+```bash
+npm run test:smoke   # every page, PDF and report for each role, plus access-control checks
+npm run test:e2e     # real form submissions: login, payments, queries, approvals, uploads, tenants, settings
+npm run db:seed      # reset the demo data afterwards (e2e changes the data)
+```
+
+## Deployment checklist
+
+- [ ] Set a random `SESSION_SECRET` of 32+ characters, and set `CRON_SECRET` and `APP_URL`.
+- [ ] Switch to PostgreSQL (or keep SQLite on a persistent disk) and run `npm run db:migrate`.
+- [ ] Do **not** run the demo seed in production. Instead, create the first admin with a one-off script, or seed it and then change its password.
+- [ ] Configure SMTP and a real payment gateway.
+- [ ] Back up the database and the `storage/uploads/` folder (lease documents, certificates, attachments).
+- [ ] Serve over HTTPS. The session cookie is `secure` in production.
+
+## Project layout
+
+```
+prisma/schema.prisma        data model (properties, units, tenants, leases, invoices, payments, notices, queries, compliance…)
+prisma/seed.ts              demo data
+src/middleware.ts           role-based route protection
+src/lib/billing.ts          balances, payment allocation, invoicing, statements, collection stats, automation
+src/lib/payments.ts         payment-gateway interface + sandbox provider
+src/lib/pdf.ts              invoice / receipt / statement / report PDFs
+src/lib/actions/*.ts        server actions (auth, tenant, manager, admin)
+src/app/tenant/**           tenant portal
+src/app/manager/**          property manager / admin portal
+src/app/api/**              document downloads, reports, file serving, cron, webhook, backup
+scripts/                    smoke + end-to-end tests
+```
