@@ -13,7 +13,7 @@ export function PropertyThumb({ name, imagePath, className = "" }: { name: strin
   ) : (
     <div className={`relative grid place-items-center overflow-hidden bg-gradient-to-br from-sky-200 to-brand/70 ${className}`}>
       <Building2 className="h-12 w-12 text-white/90" />
-      <span className="absolute bottom-2 left-2 rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-bold text-brand">{name}</span>
+      <span className="absolute bottom-2 left-2 rounded bg-surface/85 px-1.5 py-0.5 text-[10px] font-bold text-brand">{name}</span>
     </div>
   );
 }

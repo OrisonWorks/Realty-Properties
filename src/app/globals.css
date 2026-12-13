@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Theme is chosen by a "dark" class on <html> (see ThemeToggle / layout script). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -15,6 +18,77 @@
   --color-muted: #5b6475;
   --color-line: #e3e8f2;
   --color-canvas: #f4f6fb;
+  /* cards, inputs, menus */
+  --color-surface: #ffffff;
+  /* brand / accent used as *text* (lighter in dark mode for contrast) */
+  --color-brand-fg: #0b2a7a;
+  --color-accent-fg: #c8102e;
+}
+
+:root {
+  /* chart series: validated categorical colours per mode (dataviz validator) */
+  --chart-billed: #1d4ed8;
+  --chart-collected: #15803d;
+  --chart-outstanding: #f43f5e;
+  --chart-ageing: #b45309;
+  --art-light: #f8fafc;
+  --art-mid: #e2e8f0;
+  --art-line: #cbd5e1;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-brand: #1e46b0;
+  --color-brand-dark: #16368c;
+  --color-brand-light: #17264b;
+  --color-accent-light: #3b1520;
+  --color-ink: #e6ebf5;
+  --color-muted: #9aa6bd;
+  --color-line: #26324d;
+  --color-canvas: #0b1220;
+  --color-surface: #111a2e;
+  --color-brand-fg: #8db0ff;
+  --color-accent-fg: #ff7a8a;
+
+  /* remap the few stock palette shades the UI uses */
+  --color-slate-50: #16203a;
+  --color-slate-100: #1b2644;
+  --color-slate-200: #26324d;
+  --color-slate-300: #34415f;
+  --color-slate-400: #6b7894;
+  --color-slate-600: #b4bdd0;
+  --color-emerald-50: #0e2a21;
+  --color-emerald-100: #123526;
+  --color-emerald-200: #1f5138;
+  --color-emerald-400: #4ade80;
+  --color-emerald-500: #34d399;
+  --color-emerald-600: #4ade80;
+  --color-emerald-700: #6ee7a0;
+  --color-emerald-800: #86efac;
+  --color-amber-50: #2d2210;
+  --color-amber-100: #3b2c12;
+  --color-amber-200: #5c4419;
+  --color-amber-300: #7a5a1c;
+  --color-amber-600: #fbbf24;
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fde68a;
+  --color-amber-900: #fef3c7;
+  --color-red-50: #3b1520;
+  --color-red-200: #5c2030;
+  --color-red-700: #ff8a9a;
+  --color-blue-50: #17264b;
+  --color-blue-200: #263f75;
+  --color-blue-700: #8db0ff;
+  --color-sky-100: #14264a;
+  --color-sky-200: #1a3160;
+
+  --chart-billed: #3b82f6;
+  --chart-collected: #15803d;
+  --chart-outstanding: #e11d48;
+  --chart-ageing: #d97706;
+  --art-light: #1f2b47;
+  --art-mid: #18223a;
+  --art-line: #34415f;
 }
 
 body {
@@ -22,11 +96,29 @@ body {
   color: var(--color-ink);
 }
 
+/* Brand / accent text stays readable on dark surfaces (buttons keep the solid colours). */
+.dark .text-brand,
+.dark .hover\:text-brand:hover {
+  color: var(--color-brand-fg);
+}
+.dark .text-accent {
+  color: var(--color-accent-fg);
+}
+/* charts (recharts) */
+.recharts-default-tooltip {
+  background-color: var(--color-surface) !important;
+  border-color: var(--color-line) !important;
+  color: var(--color-ink);
+}
+.recharts-legend-item-text {
+  color: var(--color-ink) !important;
+}
+
 @utility card {
-  @apply rounded-xl border border-line bg-white shadow-sm;
+  @apply rounded-xl border border-line bg-surface shadow-sm;
 }
 @utility card-pad {
-  @apply rounded-xl border border-line bg-white p-5 shadow-sm;
+  @apply rounded-xl border border-line bg-surface p-5 shadow-sm;
 }
 @utility btn {
   @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
@@ -38,10 +130,10 @@ body {
   @apply btn bg-accent text-white hover:brightness-95;
 }
 @utility btn-outline {
-  @apply btn border border-brand/30 bg-white text-brand hover:bg-brand-light;
+  @apply btn border border-brand-fg/30 bg-surface text-brand-fg hover:bg-brand-light;
 }
 @utility btn-ghost {
-  @apply btn text-brand hover:bg-brand-light;
+  @apply btn text-brand-fg hover:bg-brand-light;
 }
 /* size modifier: declared after the variants so it wins */
 @utility btn-sm {
@@ -50,16 +142,16 @@ body {
   line-height: 1rem;
 }
 @utility input {
-  @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15;
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none transition placeholder:text-slate-400 focus:border-brand focus:ring-2 focus:ring-brand/15;
 }
 @utility label {
   @apply mb-1 block text-xs font-semibold text-ink;
 }
 @utility h-title {
-  @apply text-2xl font-bold text-brand;
+  @apply text-2xl font-bold text-brand-fg;
 }
 @utility h-section {
-  @apply flex items-center gap-2 text-base font-bold text-brand;
+  @apply flex items-center gap-2 text-base font-bold text-brand-fg;
 }
 
 @layer components {
@@ -67,7 +159,7 @@ body {
     @apply w-full text-left text-sm;
   }
   .tbl thead th {
-    @apply bg-brand-light/70 px-3 py-2 text-xs font-semibold whitespace-nowrap text-brand;
+    @apply bg-brand-light/70 px-3 py-2 text-xs font-semibold whitespace-nowrap text-brand-fg;
   }
   .tbl tbody td {
     @apply border-b border-line px-3 py-2 align-middle;

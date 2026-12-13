@@ -8,6 +8,7 @@ import {
   BarChart3, Settings, UserCircle2, ChevronDown, Users, Landmark, ArrowLeft, X, ClipboardCheck,
 } from "lucide-react";
 import { Logo, Swoosh } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { logoutAction } from "@/lib/actions/auth";
 
 const ICONS = {
@@ -35,7 +36,7 @@ export function AppShell({
   const isActive = (n: NavItem) => (n.exact ? pathname === n.href : pathname === n.href || pathname.startsWith(n.href + "/"));
 
   const sidebar = (
-    <nav className="flex h-full flex-col bg-brand text-white">
+    <nav className="flex h-full flex-col bg-brand text-white dark:bg-[#0f1d45]">
       {sidebarTitle && <div className="border-b border-white/10 px-4 py-4">{sidebarTitle}</div>}
       <ul className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {nav.map((n) => {
@@ -46,7 +47,7 @@ export function AppShell({
               {n.divider && <div className="my-3 border-t border-white/15" />}
               <Link
                 href={n.href}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active ? "bg-white text-brand shadow" : "text-white/85 hover:bg-white/10"}`}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${active ? "bg-surface text-brand shadow" : "text-white/85 hover:bg-white/10"}`}
               >
                 <Icon className="h-5 w-5 shrink-0" />
                 <span className="flex-1">{n.label}</span>
@@ -67,7 +68,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b-4 border-transparent bg-white shadow-sm [border-image:linear-gradient(90deg,#0b2a7a_0_60%,#c8102e_60%_100%)_1]">
+      <header className="sticky top-0 z-30 border-b-4 border-transparent bg-surface shadow-sm [border-image:linear-gradient(90deg,#0b2a7a_0_60%,#c8102e_60%_100%)_1]">
         <div className="relative flex h-16 items-center justify-between px-3 md:px-5">
           <button
             onClick={() => (window.innerWidth >= 1024 ? setCollapsed((c) => !c) : setOpen(true))}
@@ -81,6 +82,7 @@ export function AppShell({
             <span className="sm:hidden"><Logo size="sm" /></span>
           </Link>
           <div className="flex items-center gap-1">
+            <ThemeToggle />
             <Link href={notificationsHref} className="relative grid h-10 w-10 place-items-center rounded-lg text-brand hover:bg-brand-light" aria-label="Notifications">
               <Bell className="h-5 w-5" />
               {unread > 0 && <span className="absolute top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
@@ -95,7 +97,7 @@ export function AppShell({
                 <ChevronDown className="h-4 w-4" />
               </button>
               {menu && (
-                <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-lg border border-line bg-white text-sm shadow-lg">
+                <div className="absolute right-0 mt-2 w-52 overflow-hidden rounded-lg border border-line bg-surface text-sm shadow-lg">
                   <div className="border-b border-line px-4 py-2 md:hidden">
                     <div className="font-semibold">{userName}</div>
                     <div className="text-xs text-muted">{roleLabel}</div>

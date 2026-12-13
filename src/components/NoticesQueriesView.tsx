@@ -79,7 +79,7 @@ export async function NoticesQueriesView({ propertyId, sp, basePath }: { propert
 
       <div className="mb-4 grid grid-cols-3 overflow-hidden rounded-xl ring-1 ring-line">
         {([["notices", "Notices", Megaphone], ["queries", "Queries", MessageSquare], ["post", "Post Notice", PenSquare]] as const).map(([k, l, Icon]) => (
-          <Link key={k} href={link({ tab: tab === k ? "both" : k })} className={`flex items-center justify-center gap-2 py-2.5 text-sm font-semibold ${tab === k ? "bg-brand text-white" : "bg-white text-brand hover:bg-brand-light"}`}>
+          <Link key={k} href={link({ tab: tab === k ? "both" : k })} className={`flex items-center justify-center gap-2 py-2.5 text-sm font-semibold ${tab === k ? "bg-brand text-white" : "bg-surface text-brand hover:bg-brand-light"}`}>
             <Icon className="h-4 w-4" /> {l}
           </Link>
         ))}

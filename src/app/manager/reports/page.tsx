@@ -8,7 +8,8 @@ import { propertySummaries } from "@/lib/queries";
 import { turnoverStats, REPORTS } from "@/lib/reports";
 import { fmtDate, fmtPeriod, lastPeriods, periodOf, zmw0 } from "@/lib/format";
 import { PageHeader, StatRow, Stat, Card, StatusBadge, Empty } from "@/components/ui";
-import { BilledCollectedChart, CollectionDonut, PercentBars, SERIES } from "@/components/Charts";
+import { BilledCollectedChart, CollectionDonut, PercentBars } from "@/components/Charts";
+import { SERIES } from "@/lib/chart-colors";
 
 export const metadata = { title: "Reports and Compliances" };
 
@@ -79,7 +80,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
             <CollectionDonut collected={stats.collected} outstanding={stats.outstanding} size={130} />
             <dl className="space-y-1.5 text-sm">
               <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: SERIES.collected }} /> Collected <b className="ml-auto pl-2">{stats.collectionRate.toFixed(1)}%</b></div>
-              <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-accent" /> Outstanding <b className="ml-auto pl-2">{stats.billed ? (100 - stats.collectionRate).toFixed(1) : 0}%</b></div>
+              <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: SERIES.outstanding }} /> Outstanding <b className="ml-auto pl-2">{stats.billed ? (100 - stats.collectionRate).toFixed(1) : 0}%</b></div>
               <div className="pt-1 text-xs text-muted">Total billed <b className="block text-sm text-ink">{zmw0(stats.billed)}</b></div>
             </dl>
           </div>

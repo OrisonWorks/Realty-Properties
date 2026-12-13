@@ -7,7 +7,8 @@ import { collectionTrend } from "@/lib/property-finance";
 import { propertySummaries } from "@/lib/queries";
 import { fmtDate, fmtPeriod, label, lastPeriods, periodOf, zmw, zmw0 } from "@/lib/format";
 import { PageHeader, StatRow, Stat, Card, Empty, StatusBadge } from "@/components/ui";
-import { RatesChart, CollectionDonut, SimpleBars, SERIES } from "@/components/Charts";
+import { RatesChart, CollectionDonut, SimpleBars } from "@/components/Charts";
+import { SERIES } from "@/lib/chart-colors";
 import { SubmitButton } from "@/components/SubmitButton";
 import { confirmPaymentAction, rejectPaymentAction, generateInvoicesAction } from "@/lib/actions/manager";
 
@@ -90,7 +91,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
             <CollectionDonut collected={stats.collected} outstanding={stats.outstanding} />
             <dl className="space-y-2 text-sm">
               <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: SERIES.collected }} /> Collected ({stats.collectionRate.toFixed(1)}%) <b className="ml-auto pl-3">{zmw0(stats.collected)}</b></div>
-              <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm bg-accent" /> Outstanding <b className="ml-auto pl-3">{zmw0(stats.outstanding)}</b></div>
+              <div className="flex items-center gap-2"><span className="h-3 w-3 rounded-sm" style={{ background: SERIES.outstanding }} /> Outstanding <b className="ml-auto pl-3">{zmw0(stats.outstanding)}</b></div>
               <div className="flex items-center gap-2 border-t border-line pt-2 font-semibold">Total Billed <b className="ml-auto pl-3">{zmw0(stats.billed)}</b></div>
             </dl>
           </div>
@@ -126,7 +127,7 @@ export default async function AccountsPage({ searchParams }: { searchParams: Pro
           </table>
         </Card>
         <Card title="Ageing of Outstanding Rentals" icon={<Hourglass className="h-4 w-4" />} bodyClass="p-3">
-          <SimpleBars data={ageingData.map((a) => ({ label: a.bucket, value: a.amount }))} color="#b45309" />
+          <SimpleBars data={ageingData.map((a) => ({ label: a.bucket, value: a.amount }))} color={SERIES.ageing} />
           <p className="px-2 text-xs text-muted">Unpaid invoices by days past their due date.</p>
         </Card>
         <Card title="Account Insights" icon={<Lightbulb className="h-4 w-4" />}>

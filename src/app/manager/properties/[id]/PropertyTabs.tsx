@@ -17,7 +17,7 @@ export function PropertyTabs({ id, name }: { id: string; name: string }) {
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <Link href="/manager/properties" className="btn-ghost btn-sm"><ArrowLeft className="h-4 w-4" /> Properties</Link>
       <span className="mr-2 text-sm font-bold text-brand">{name}</span>
-      <nav className="flex flex-wrap gap-1 rounded-xl bg-white p-1 ring-1 ring-line">
+      <nav className="flex flex-wrap gap-1 rounded-xl bg-surface p-1 ring-1 ring-line">
         {tabs.map((t) => {
           const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
           return (

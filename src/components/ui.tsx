@@ -12,22 +12,22 @@ export function BuildingArt({ className = "" }: { className?: string }) {
           <stop offset="1" stopColor="#3d6db5" />
         </linearGradient>
       </defs>
-      <path d="M130 160V60l140-40v140z" fill="#f8fafc" />
-      <path d="M270 20l150 25v115H270z" fill="#e2e8f0" />
+      <path d="M130 160V60l140-40v140z" fill="var(--art-light)" />
+      <path d="M270 20l150 25v115H270z" fill="var(--art-mid)" />
       {Array.from({ length: 5 }).map((_, i) => (
         <rect key={i} x={285 + i * 26} y={50} width={18} height={100} fill="url(#glass)" opacity={0.9} />
       ))}
       {Array.from({ length: 4 }).map((_, i) => (
         <rect key={i} x={150 + i * 28} y={70 - i * 6} width={20} height={80 + i * 6} fill="url(#glass)" opacity={0.75} />
       ))}
-      <path d="M120 62l155-46 150 26" stroke="#cbd5e1" strokeWidth="6" fill="none" />
+      <path d="M120 62l155-46 150 26" stroke="var(--art-line)" strokeWidth="6" fill="none" />
     </svg>
   );
 }
 
 export function PageHeader({ title, subtitle, actions, crumbs }: { title: string; subtitle?: string; actions?: ReactNode; crumbs?: { href?: string; label: string }[] }) {
   return (
-    <div className="relative mb-5 overflow-hidden rounded-xl bg-gradient-to-r from-white via-white to-sky-100 px-5 py-4 shadow-sm ring-1 ring-line">
+    <div className="relative mb-5 overflow-hidden rounded-xl bg-gradient-to-r from-surface via-surface to-sky-100 px-5 py-4 shadow-sm ring-1 ring-line">
       <BuildingArt className="pointer-events-none absolute right-0 bottom-0 hidden h-full w-[45%] opacity-70 md:block" />
       <div className="relative flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -153,7 +153,7 @@ export function Pager({ page, pages, href }: { page: number; pages: number; href
   return (
     <div className="flex items-center gap-1">
       {Array.from({ length: pages }, (_, i) => i + 1).map((p) => (
-        <Link key={p} href={href(p)} className={`grid h-8 w-8 place-items-center rounded-md text-sm font-semibold ${p === page ? "bg-brand text-white" : "bg-white text-brand ring-1 ring-line hover:bg-brand-light"}`}>
+        <Link key={p} href={href(p)} className={`grid h-8 w-8 place-items-center rounded-md text-sm font-semibold ${p === page ? "bg-brand text-white" : "bg-surface text-brand ring-1 ring-line hover:bg-brand-light"}`}>
           {p}
         </Link>
       ))}

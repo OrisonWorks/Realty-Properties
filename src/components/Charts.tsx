@@ -1,17 +1,17 @@
-﻿"use client";
+"use client";
 
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart, Line, PieChart, Pie, Cell,
 } from "recharts";
 
-// Validated categorical pair (light surface): Î”E 30 normal / 27 deutan.
-export const SERIES = { billed: "#1d4ed8", collected: "#15803d" };
-const AXIS = { fontSize: 11, fill: "#5b6475" };
-const GRID = "#e3e8f2";
+// Series colours are CSS variables (globals.css) with validated light & dark values.
+import { SERIES } from "@/lib/chart-colors";
+const AXIS = { fontSize: 11, fill: "var(--color-muted)" };
+const GRID = "var(--color-line)";
 const k = (n: number) => (Math.abs(n) >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : Math.abs(n) >= 1000 ? `${Math.round(n / 1000)}k` : `${n}`);
 const money = (n: number) => `ZMW ${Number(n).toLocaleString("en-ZM", { maximumFractionDigits: 0 })}`;
 
-const tooltipStyle = { borderRadius: 8, border: "1px solid #e3e8f2", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,.08)" };
+const tooltipStyle = { borderRadius: 8, border: "1px solid var(--color-line)", background: "var(--color-surface)", color: "var(--color-ink)", fontSize: 12, boxShadow: "0 4px 12px rgba(0,0,0,.08)" };
 
 /** Billed vs collected per month (grouped bars). */
 export function BilledCollectedChart({ data, height = 220 }: { data: { label: string; billed: number; collected: number }[]; height?: number }) {
@@ -22,8 +22,8 @@ export function BilledCollectedChart({ data, height = 220 }: { data: { label: st
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={k} tick={AXIS} axisLine={false} tickLine={false} width={44} />
-          <Tooltip formatter={(v) => money(Number(v))} contentStyle={tooltipStyle} cursor={{ fill: "rgba(29,78,216,.06)" }} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "#0f172a" }} />
+          <Tooltip formatter={(v) => money(Number(v))} contentStyle={tooltipStyle} cursor={{ fill: "var(--color-brand-light)", fillOpacity: 0.5 }} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "var(--color-ink)" }} />
           <Bar isAnimationActive={false} dataKey="billed" name="Billed" fill={SERIES.billed} radius={[4, 4, 0, 0]} maxBarSize={18} />
           <Bar isAnimationActive={false} dataKey="collected" name="Collected" fill={SERIES.collected} radius={[4, 4, 0, 0]} maxBarSize={18} />
         </BarChart>
@@ -42,9 +42,9 @@ export function RatesChart({ data, height = 220 }: { data: { label: string; coll
           <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} />
           <YAxis domain={[0, 100]} tickFormatter={(v) => `${v}%`} tick={AXIS} axisLine={false} tickLine={false} width={40} />
           <Tooltip formatter={(v) => `${Number(v).toFixed(1)}%`} contentStyle={tooltipStyle} />
-          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "#0f172a" }} />
-          <Line isAnimationActive={false} type="monotone" dataKey="collection" name="Overall Collection Rate" stroke={SERIES.billed} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} />
-          <Line isAnimationActive={false} type="monotone" dataKey="onTime" name="On-Time Collection Rate" stroke={SERIES.collected} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "#fff" }} />
+          <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: "var(--color-ink)" }} />
+          <Line isAnimationActive={false} type="monotone" dataKey="collection" name="Overall Collection Rate" stroke={SERIES.billed} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "var(--color-surface)" }} />
+          <Line isAnimationActive={false} type="monotone" dataKey="onTime" name="On-Time Collection Rate" stroke={SERIES.collected} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, fill: "var(--color-surface)" }} />
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -57,14 +57,14 @@ export function CollectionDonut({ collected, outstanding, size = 150 }: { collec
   const pctVal = total ? (collected / total) * 100 : 0;
   const data = [
     { name: "Collected", value: collected, color: SERIES.collected },
-    { name: "Outstanding", value: outstanding, color: "#c8102e" },
+    { name: "Outstanding", value: outstanding, color: SERIES.outstanding },
   ];
   return (
     <div className="relative" style={{ width: size, height: size }} role="img" aria-label={`${pctVal.toFixed(1)}% collected`}>
       <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 480, height: 200 }}>
         <PieChart>
-          <Pie isAnimationActive={false} data={total ? data : [{ name: "None", value: 1, color: "#e3e8f2" }]} dataKey="value" innerRadius="68%" outerRadius="100%" stroke="#fff" strokeWidth={2} startAngle={90} endAngle={-270}>
-            {(total ? data : [{ color: "#e3e8f2" }]).map((d, i) => <Cell key={i} fill={d.color} />)}
+          <Pie isAnimationActive={false} data={total ? data : [{ name: "None", value: 1, color: "var(--color-line)" }]} dataKey="value" innerRadius="68%" outerRadius="100%" stroke="var(--color-surface)" strokeWidth={2} startAngle={90} endAngle={-270}>
+            {(total ? data : [{ color: "var(--color-line)" }]).map((d, i) => <Cell key={i} fill={d.color} />)}
           </Pie>
           {total > 0 && <Tooltip formatter={(v) => money(Number(v))} contentStyle={tooltipStyle} />}
         </PieChart>
@@ -89,8 +89,8 @@ export function SimpleBars({ data, height = 200, color = SERIES.billed, valueFor
           <CartesianGrid vertical={false} stroke={GRID} />
           <XAxis dataKey="label" tick={AXIS} axisLine={false} tickLine={false} interval={0} />
           <YAxis tickFormatter={valueFormat === "money" ? k : undefined} tick={AXIS} axisLine={false} tickLine={false} width={44} />
-          <Tooltip formatter={(v) => fmt(Number(v))} contentStyle={tooltipStyle} cursor={{ fill: "rgba(29,78,216,.06)" }} />
-          <Bar isAnimationActive={false} dataKey="value" name="Amount" fill={color} radius={[4, 4, 0, 0]} maxBarSize={40} label={{ position: "top", fontSize: 11, fill: "#0f172a", formatter: (v: unknown) => (valueFormat === "money" ? k(Number(v)) : fmt(Number(v))) }} />
+          <Tooltip formatter={(v) => fmt(Number(v))} contentStyle={tooltipStyle} cursor={{ fill: "var(--color-brand-light)", fillOpacity: 0.5 }} />
+          <Bar isAnimationActive={false} dataKey="value" name="Amount" fill={color} radius={[4, 4, 0, 0]} maxBarSize={40} label={{ position: "top", fontSize: 11, fill: "var(--color-ink)", formatter: (v: unknown) => (valueFormat === "money" ? k(Number(v)) : fmt(Number(v))) }} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -99,7 +99,7 @@ export default async function TenantDashboard() {
 
 function Tile({ icon, title, sub, href, cta, children }: { icon: React.ReactNode; title: string; sub: string; href: string; cta: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col rounded-xl bg-white/95 p-4 shadow-lg ring-1 ring-black/5">
+    <div className="flex flex-col rounded-xl bg-surface/95 p-4 shadow-lg ring-1 ring-black/5">
       <div className="flex flex-col items-center text-center text-brand">
         {icon}
         <h2 className="mt-2 text-sm font-bold">{title}</h2>

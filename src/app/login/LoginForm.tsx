@@ -39,7 +39,7 @@ export function LoginForm({ next }: { next: string }) {
             key={k}
             type="button"
             onClick={() => setMode(k)}
-            className={`flex flex-col items-center gap-1 px-2 py-3 text-center transition ${mode === k ? "bg-brand-light" : "hover:bg-white"}`}
+            className={`flex flex-col items-center gap-1 px-2 py-3 text-center transition ${mode === k ? "bg-brand-light" : "hover:bg-surface"}`}
           >
             <Icon className="h-5 w-5 text-brand" />
             <span className="text-xs font-semibold text-brand">{title}</span>

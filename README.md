@@ -12,13 +12,17 @@ There is **one login page**. After sign-in, the system sends each user to the ar
 
 ## Quick start
 
+The app needs a PostgreSQL database. The hosted version uses Neon through Vercel.
+
 ```bash
 npm install
-npm run setup          # create the SQLite database + load demo data
+npx vercel link        # once: connect this folder to the Vercel project
+npx vercel env pull .env.local   # brings down DATABASE_URL, BLOB_READ_WRITE_TOKEN, …
+npm run setup          # create tables + load demo data  (⚠ wipes the database it points at)
 npm run dev            # http://localhost:3000
 ```
 
-All demo logins use the password **`Password123!`**:
+Plain `npm run db:seed` gives every demo login the password **`Password123!`**:
 
 | Role | Email |
 |---|---|
@@ -26,12 +30,18 @@ All demo logins use the password **`Password123!`**:
 | Property Manager | `manager@realtyprojectsales.co.zm` |
 | Tenant (ABC Electronics) | `abc@abcretail.co.zm` |
 
+For a public deployment, seed with `SEED_SECURE=1` instead. The three logins then get random strong passwords, printed once, and every other demo account is locked. The live Vercel site was seeded this way.
+
 `npm run db:seed` wipes the database and reloads the demo data at any time.
+
+## Light and dark mode
+
+The sun/moon button in the top bar (and on the login page) switches themes. The choice is saved in a `theme` cookie, so the server renders the right theme and there is no flash on load. On a first visit the theme follows the device's setting. Theme colours are CSS variables in `src/app/globals.css`, with a dark override under `.dark`. Chart colours are validated separately for each mode.
 
 ## Tech stack
 
 - **Next.js 15** (App Router, server components, server actions) with TypeScript and Tailwind CSS 4
-- **Prisma 6**: SQLite in development. For production, set `provider = "postgresql"` in `prisma/schema.prisma` and change `DATABASE_URL`.
+- **Prisma 6** + **PostgreSQL** (Neon). Uploads go to private **Vercel Blob** storage when `BLOB_READ_WRITE_TOKEN` is set, or to `storage/uploads/` locally.
 - **Auth**: bcrypt password hashes and a signed, httpOnly JWT session cookie (`jose`). Roles are enforced in middleware and again in every page, action and API route.
 - **PDFs** (invoices, receipts, statements, reports) are generated on the server with `pdfkit`. Charts use `recharts`. Emails are sent with `nodemailer`.
 

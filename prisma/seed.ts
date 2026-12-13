@@ -3,7 +3,24 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { randomBytes } from "node:crypto";
 
-const db = new PrismaClient();
+// Retries operations when the connection to a remote database drops mid-seed.
+const RETRYABLE = new Set(["P1001", "P1002", "P1008", "P1017", "P2024"]);
+const db = new PrismaClient().$extends({
+  query: {
+    async $allOperations({ args, query }) {
+      for (let attempt = 1; ; attempt++) {
+        try {
+          return await query(args);
+        } catch (e) {
+          const code = (e as { code?: string }).code;
+          if (!code || !RETRYABLE.has(code) || attempt >= 6) throw e;
+          console.warn(`  connection issue (${code}), retrying… [${attempt}]`);
+          await new Promise((r) => setTimeout(r, 1500 * attempt));
+        }
+      }
+    },
+  },
+});
 
 // deterministic PRNG
 let seed = 42;
@@ -190,7 +207,15 @@ async function main() {
   // Allocate payments FIFO (same logic as the app)
   console.log("Allocating payments…");
   const { reallocate } = await import("../src/lib/billing");
-  for (const id of tenantIds) await reallocate(id);
+  for (const id of tenantIds) {
+    // retry on dropped connections (long seeds against a remote database)
+    for (let attempt = 1; ; attempt++) {
+      try { await reallocate(id); break; } catch (e) {
+        if (attempt >= 4) throw e;
+        await new Promise((r) => setTimeout(r, 2000 * attempt));
+      }
+    }
+  }
 
   // Queries
   const SUBJECTS: [string, string, string][] = [

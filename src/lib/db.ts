@@ -6,7 +6,13 @@ process.env.DATABASE_URL_UNPOOLED ??= process.env.POSTGRES_URL_NON_POOLING ?? pr
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
-export const db = globalForPrisma.prisma ?? new PrismaClient();
+/** Neon's free tier suspends idle databases; allow time for a cold start (Prisma's default is 5s). */
+function withConnectTimeout(url: string | undefined) {
+  if (!url || !url.startsWith("postgres") || /[?&]connect_timeout=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}connect_timeout=15`;
+}
+
+export const db = globalForPrisma.prisma ?? new PrismaClient({ datasourceUrl: withConnectTimeout(process.env.DATABASE_URL) });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = db;
 
