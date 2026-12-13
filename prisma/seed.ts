@@ -1,6 +1,7 @@
 /* Demo data for Realty Project Sales PMS.  Run: npm run db:seed  (wipes existing data) */
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 
 const db = new PrismaClient();
 
@@ -40,9 +41,14 @@ async function main() {
     await db[t].deleteMany();
   }
 
-  const hash = await bcrypt.hash("Password123!", 10);
-  const admin = await db.user.create({ data: { email: "admin@realtyprojectsales.co.zm", name: "System Administrator", role: "ADMIN", passwordHash: hash } });
-  const manager = await db.user.create({ data: { email: "manager@realtyprojectsales.co.zm", name: "David Daka", role: "MANAGER", passwordHash: hash } });
+  // SEED_SECURE=1 (for hosted/public deployments): the three demo logins get random
+  // strong passwords and every other tenant gets an unusable random password.
+  const secure = process.env.SEED_SECURE === "1";
+  const strong = () => randomBytes(12).toString("base64url");
+  const pw = secure ? { admin: strong(), manager: strong(), tenant: strong(), others: strong() + strong() } : { admin: "Password123!", manager: "Password123!", tenant: "Password123!", others: "Password123!" };
+  const [adminHash, managerHash, tenantHash, hash] = await Promise.all([pw.admin, pw.manager, pw.tenant, pw.others].map((p) => bcrypt.hash(p, 10)));
+  const admin = await db.user.create({ data: { email: "admin@realtyprojectsales.co.zm", name: "System Administrator", role: "ADMIN", passwordHash: adminHash } });
+  const manager = await db.user.create({ data: { email: "manager@realtyprojectsales.co.zm", name: "David Daka", role: "MANAGER", passwordHash: managerHash } });
 
   const types = await Promise.all(
     [
@@ -99,7 +105,7 @@ async function main() {
           altPhone: `+260 96 ${Math.floor(1000000 + rand() * 8999999)}`,
           email,
           since: start,
-          user: { create: { email, name: isDemo ? "Peter Banda" : contact, role: "TENANT", passwordHash: hash } },
+          user: { create: { email, name: isDemo ? "Peter Banda" : contact, role: "TENANT", passwordHash: isDemo ? tenantHash : hash } },
         },
       });
       tenantIds.push(tenant.id);
@@ -247,10 +253,17 @@ async function main() {
   });
 
   console.log(`\nDone. ${tenantIds.length} tenants, ${invNo} invoices, ${rctNo} payments.`);
-  console.log("Logins (password for all: Password123!)");
-  console.log(`  Admin:   ${admin.email}`);
-  console.log(`  Manager: ${manager.email}`);
-  console.log("  Tenant:  abc@abcretail.co.zm  (ABC Electronics)");
+  if (secure) {
+    console.log("Logins (save these now, they are not stored anywhere else):");
+    console.log(`  Admin:   ${admin.email}  /  ${pw.admin}`);
+    console.log(`  Manager: ${manager.email}  /  ${pw.manager}`);
+    console.log(`  Tenant:  abc@abcretail.co.zm  /  ${pw.tenant}  (ABC Electronics)`);
+  } else {
+    console.log("Logins (password for all: Password123!)");
+    console.log(`  Admin:   ${admin.email}`);
+    console.log(`  Manager: ${manager.email}`);
+    console.log("  Tenant:  abc@abcretail.co.zm  (ABC Electronics)");
+  }
 }
 
 main()

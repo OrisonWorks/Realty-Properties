@@ -1,24 +1,26 @@
-import { readFile } from "node:fs/promises";
-import path from "node:path";
+import { Prisma } from "@prisma/client";
 import { apiUser } from "@/lib/api";
 import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 
-/** Downloads a consistent copy of the SQLite database (admin only). */
+export const maxDuration = 60;
+
+/** Downloads a JSON export of every table (admin only). Password hashes are excluded. */
 export async function GET() {
   const { user, error } = await apiUser();
   if (error) return error;
   if (user.role !== "ADMIN") return new Response("Forbidden", { status: 403 });
-  const url = process.env.DATABASE_URL ?? "";
-  if (!url.startsWith("file:")) return new Response("Backups for this database are managed by your database host.", { status: 400 });
 
-  const out = path.join(process.cwd(), "storage", `backup-${Date.now()}.db`);
-  await import("node:fs/promises").then((fs) => fs.mkdir(path.dirname(out), { recursive: true }));
-  await db.$executeRawUnsafe(`VACUUM INTO '${out.replace(/'/g, "''")}'`);
-  const data = await readFile(out);
-  await import("node:fs/promises").then((fs) => fs.unlink(out));
+  const tables: Record<string, unknown[]> = {};
+  for (const model of Object.values(Prisma.ModelName)) {
+    const key = (model.charAt(0).toLowerCase() + model.slice(1)) as keyof typeof db;
+    const delegate = db[key] as unknown as { findMany: (args?: object) => Promise<Record<string, unknown>[]> };
+    const rows = await delegate.findMany();
+    tables[model] = model === "User" ? rows.map((r) => ({ ...r, passwordHash: undefined })) : rows;
+  }
   await audit(user.id, "BACKUP_DOWNLOADED", "Database");
-  return new Response(new Uint8Array(data), {
-    headers: { "Content-Type": "application/octet-stream", "Content-Disposition": `attachment; filename="realty-pms-${new Date().toISOString().slice(0, 10)}.db"` },
+  const body = JSON.stringify({ exportedAt: new Date().toISOString(), tables }, null, 1);
+  return new Response(body, {
+    headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="realty-pms-${new Date().toISOString().slice(0, 10)}.json"` },
   });
 }

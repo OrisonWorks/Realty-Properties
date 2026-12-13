@@ -22,7 +22,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
 
   try {
     const f = await readUpload(rel);
-    return new Response(new Uint8Array(f.data), {
+    return new Response(f.data as BodyInit, {
       headers: { "Content-Type": f.type, "Content-Disposition": `inline; filename="${f.name}"`, "Cache-Control": "private, max-age=300", "X-Content-Type-Options": "nosniff" },
     });
   } catch {

@@ -168,14 +168,14 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 
           {section === "data" && (
             <Card title="Data & Backups" icon={<Database className="h-4 w-4" />}>
-              <p className="mb-3 text-sm text-muted">Download a full copy of the database, or export registers as spreadsheets.</p>
+              <p className="mb-3 text-sm text-muted">Download a full JSON export of all records, or export registers as spreadsheets. The database host (Neon) also keeps automatic point-in-time backups.</p>
               <div className="flex flex-wrap gap-2">
-                <a href="/api/admin/backup" className="btn-primary"><Download className="h-4 w-4" /> Download Database Backup</a>
+                <a href="/api/admin/backup" className="btn-primary"><Download className="h-4 w-4" /> Download Data Export (JSON)</a>
                 <a href="/api/reports/tenants?format=csv" className="btn-outline">Tenant Register (CSV)</a>
                 <a href="/api/reports/compliance?format=csv" className="btn-outline">Compliance Register (CSV)</a>
                 <a href="/api/reports/arrears?format=csv" className="btn-outline">Arrears (CSV)</a>
               </div>
-              <p className="mt-3 text-xs text-muted">Uploaded files (leases, certificates, notice attachments) are stored in the server&apos;s <code>storage/uploads</code> folder; include it in server backups.</p>
+              <p className="mt-3 text-xs text-muted">Uploaded files (leases, certificates, notice attachments) are kept in private file storage (Vercel Blob when hosted, <code>storage/uploads</code> when run locally).</p>
             </Card>
           )}
 

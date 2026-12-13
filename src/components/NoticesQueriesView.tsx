@@ -25,7 +25,7 @@ export async function NoticesQueriesView({ propertyId, sp, basePath }: { propert
       where: {
         ...(scopeProperty ? { OR: [{ propertyId: scopeProperty }, { propertyId: null }] } : {}),
         ...(since ? { publishedAt: { gte: since } } : {}),
-        ...(q ? { title: { contains: q } } : {}),
+        ...(q ? { title: { contains: q, mode: "insensitive" as const } } : {}),
       },
       include: { property: true },
       orderBy: { publishedAt: "desc" },
@@ -35,7 +35,7 @@ export async function NoticesQueriesView({ propertyId, sp, basePath }: { propert
         ...(scopeProperty ? { propertyId: scopeProperty } : {}),
         ...(since ? { createdAt: { gte: since } } : {}),
         ...(sp.qstatus ? { status: sp.qstatus } : {}),
-        ...(q ? { OR: [{ ref: { contains: q } }, { subject: { contains: q } }, { tenant: { businessName: { contains: q } } }] } : {}),
+        ...(q ? { OR: [{ ref: { contains: q, mode: "insensitive" as const } }, { subject: { contains: q, mode: "insensitive" as const } }, { tenant: { businessName: { contains: q, mode: "insensitive" as const } } }] } : {}),
       },
       include: { tenant: true, property: true },
       orderBy: [{ updatedAt: "desc" }],
