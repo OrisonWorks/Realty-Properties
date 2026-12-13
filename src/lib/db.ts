@@ -1,5 +1,9 @@
 import { PrismaClient } from "@prisma/client";
 
+// schema.prisma's directUrl (used by migrations) falls back to the pooled URL when the
+// host doesn't provide a separate unpooled one.
+process.env.DATABASE_URL_UNPOOLED ??= process.env.POSTGRES_URL_NON_POOLING ?? process.env.DATABASE_URL;
+
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 export const db = globalForPrisma.prisma ?? new PrismaClient();
