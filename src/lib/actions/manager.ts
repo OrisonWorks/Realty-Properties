@@ -365,7 +365,9 @@ export async function generateInvoicesAction(fd: FormData) {
   await attempt(back(fd, "/manager/accounts"), async () => {
     const n = await generateInvoicesForPeriod(period);
     await audit(user.id, "INVOICES_GENERATED", `Period:${period}`, `${n} created`);
-    return `${back(fd, "/manager/accounts")}?ok=${encodeURIComponent(`${n} invoice(s) generated for ${fmtPeriod(period)}`)}`;
+    // The return address usually carries ?period=…, so append with the right separator.
+    const dest = back(fd, "/manager/accounts");
+    return `${dest}${dest.includes("?") ? "&" : "?"}ok=${encodeURIComponent(`${n} invoice(s) generated for ${fmtPeriod(period)}`)}`;
   });
 }
 
