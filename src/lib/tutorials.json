@@ -133,7 +133,7 @@
     "summary": "Shops, balance, payments and notices at a glance",
     "role": "tenant",
     "file": "T01-tenant-dashboard.mp4",
-    "seconds": 54
+    "seconds": 47
   },
   "T02": {
     "code": "T02",
@@ -153,19 +153,19 @@
   },
   "T04": {
     "code": "T04",
-    "title": "Paying by mobile money or card",
-    "summary": "Pay online and get your receipt straight away",
+    "title": "Making a payment by bank transfer",
+    "summary": "Choose the amount, get the bank details and the reference to quote",
     "role": "tenant",
-    "file": "T04-tenant-pay-by-mobile-money-or-card.mp4",
-    "seconds": 64
+    "file": "T04-tenant-making-a-payment.mp4",
+    "seconds": 73
   },
   "T05": {
     "code": "T05",
-    "title": "Paying by bank transfer",
-    "summary": "Get the bank details and the reference to quote",
+    "title": "After you pay: confirmation and receipts",
+    "summary": "Follow a bank transfer until it is confirmed and receipted",
     "role": "tenant",
-    "file": "T05-tenant-pay-by-bank-transfer.mp4",
-    "seconds": 53
+    "file": "T05-tenant-tracking-a-bank-transfer.mp4",
+    "seconds": 50
   },
   "T06": {
     "code": "T06",

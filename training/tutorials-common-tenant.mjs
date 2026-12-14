@@ -104,7 +104,7 @@ export default [
       await t.point(tile("Details"), { hold: 1800 });
       await t.say("Account Details shows your balance, any overdue amount and the next due date.");
       await t.point(tile("Account Details"), { hold: 2000 });
-      await t.say("Payment Prompts takes you to Make Payment: Visa, bank transfer or mobile money.");
+      await t.say("Payment Prompts takes you to Make Payment, where you pay by bank transfer.");
       await t.point(tile("Payment Prompts"), { hold: 1800 });
       await t.say("Notices and Queries shows the latest notices and your open queries.");
       await t.point(tile("Notices and Queries"), { hold: 2000 });
@@ -190,54 +190,24 @@ export default [
   },
   {
     code: "T04",
-    slug: "tenant-pay-by-mobile-money-or-card",
+    slug: "tenant-making-a-payment",
     role: "tenant",
-    title: "Paying by mobile money or card",
-    summary: "Pay online and get your receipt straight away",
+    title: "Making a payment by bank transfer",
+    summary: "Choose the amount, get the bank details and the reference to quote",
     start: "/tenant/pay",
     async run(t) {
       const p = t.page;
       await t.say("First choose how much to pay: the full balance, this month only, or another amount.");
       await t.click(p.getByText(/Current Period Only/), { after: 1000 });
+      await t.say("Here we enter another amount.");
+      await t.type(p.getByPlaceholder("ZMW 0.00"), "10000");
       await t.say("The reference describes the payment. It defaults to this month's rent.");
       await t.point(p.getByLabel(/Payment Reference/), { hold: 1500 });
       await t.unring();
-      await t.say("Then choose a method. Here we pay by mobile money.");
-      await t.click(p.getByRole("button", { name: /Mobile Money/ }), { after: 900 });
-      await t.say("Check the phone number that will receive the payment prompt.");
-      await t.point(p.getByLabel(/Mobile money number/), { hold: 1500 });
+      await t.say("Payments are made by bank transfer, which is already selected.");
+      await t.point(p.getByRole("button", { name: /Bank Transfer/ }), { hold: 1800 });
       await t.unring();
       await t.say("The bar at the bottom confirms the amount. Select Proceed to Pay.");
-      await t.click(p.getByRole("button", { name: /Proceed to Pay/ }), { after: 300 });
-      await t.waitUrl(/pay\/checkout/);
-      await t.say("Approve the prompt on your phone with your PIN.");
-      await t.note("This training copy uses a test gateway marked SANDBOX: no money moves.");
-      await t.click(p.getByRole("button", { name: "Approve" }), { after: 300 });
-      await t.waitUrl(/pay\/done/);
-      await t.say("Payment Successful shows the receipt number and your new balance.");
-      await t.point(p.locator("dl"), { hold: 1800 });
-      await t.unring();
-      await t.say("Download Receipt saves the receipt. It is also kept under Account Details.");
-      await t.point(p.getByRole("link", { name: /Download Receipt/ }), { hold: 1600 });
-      await t.unring();
-      await t.note("Paying by Visa works the same way, on a secure card page.");
-    },
-    endTitle: "Next: paying by bank transfer",
-    endText: "Video T05 shows how to pay with a bank transfer.",
-  },
-  {
-    code: "T05",
-    slug: "tenant-pay-by-bank-transfer",
-    role: "tenant",
-    title: "Paying by bank transfer",
-    summary: "Get the bank details and the reference to quote",
-    start: "/tenant/pay",
-    async run(t) {
-      const p = t.page;
-      await t.say("Choose the amount. Here we enter another amount.");
-      await t.type(p.getByPlaceholder("ZMW 0.00"), "10000");
-      await t.say("Choose Bank Transfer, then Proceed to Pay.");
-      await t.click(p.getByRole("button", { name: /Bank Transfer/ }), { after: 900 });
       await t.click(p.getByRole("button", { name: /Proceed to Pay/ }), { after: 300 });
       await t.waitUrl(/pay\/bank/);
       await t.say("The page shows the amount and the company's bank details.");
@@ -246,13 +216,41 @@ export default [
       await t.say("Quote this payment reference exactly, so the payment can be matched to your account.");
       await t.point(p.locator("dd.font-mono"), { hold: 2200 });
       await t.unring();
-      await t.say("After transferring, add your bank's transaction reference if you have it.");
+      await t.say("Make the transfer from your bank or banking app. Then add your bank's transaction reference if you have it.");
       await t.type(p.getByLabel(/bank transaction reference/), "FNB 448812");
       await t.click(p.getByRole("button", { name: "I have made the transfer" }), { after: 300 });
       await t.waitUrl(/tab=payments/);
-      await t.say("The payment shows as Pending until the property manager confirms the money arrived.");
+      await t.note("The property manager is notified to check for your transfer.");
+    },
+    endTitle: "Next: after you pay",
+    endText: "Video T05 shows how to follow your transfer through to the receipt.",
+  },
+  {
+    code: "T05",
+    slug: "tenant-tracking-a-bank-transfer",
+    role: "tenant",
+    title: "After you pay: confirmation and receipts",
+    summary: "Follow a bank transfer until it is confirmed and receipted",
+    start: "/tenant/account?tab=payments",
+    async run(t) {
+      const p = t.page;
+      await t.say("Payment History lists every payment you have started.");
       await t.scroll(p.locator("table.tbl"));
-      await t.note("Once confirmed, your receipt is issued automatically and you are notified.");
+      await t.say("Your transfer shows as Pending, awaiting confirmation by the property manager.");
+      await t.point(p.locator("table.tbl tbody tr").first(), { hold: 2200 });
+      await t.unring();
+      await t.say("If you started a payment by mistake, Cancel removes it before it is confirmed.");
+      await t.point(p.getByRole("button", { name: "Cancel" }).first(), { hold: 1800 });
+      await t.unring();
+      await t.say("Once the money reflects in our account, the manager confirms it.");
+      await t.say("You get a notification, and the receipt is issued automatically.");
+      await t.point(p.getByRole("link", { name: "Notifications" }), { hold: 1600 });
+      await t.unring();
+      await t.say("Confirmed payments appear under Receipts, each with a downloadable receipt.");
+      await t.click(p.getByRole("link", { name: /^Receipts$/ }), { after: 1600 });
+      await t.point(p.getByRole("link", { name: /Download/ }).first(), { hold: 1600 });
+      await t.unring();
+      await t.note("Your balance updates as soon as the payment is confirmed.");
     },
     endTitle: "Next: notices and queries",
     endText: "Video T06 shows how to read notices and raise a query.",

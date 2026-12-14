@@ -55,7 +55,7 @@ Notes:
 
 - Always start from `db.mjs --fresh` and a new seed when recording everything: the videos run
   in order and later ones use what earlier ones created (M04 lets the shop added in M03, M10
-  answers the query raised in T06, M08 confirms the transfer reported in T05).
+  answers the query raised in T06, M08 confirms the transfer reported in T04).
 - C02 reads the password-reset link from the server log, because email is off in the
   training copy. That is why `TRAINING_SERVER_LOG` is needed.
 - `.env.local` points at the **live** database. Steps 2–3 override it for that window only;
