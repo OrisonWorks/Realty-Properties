@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import { db, nextRef } from "@/lib/db";
 import { requireStaff } from "@/lib/auth";
 import { audit } from "@/lib/audit";
-import { notifyTenant, sendEmail } from "@/lib/notify";
+import { notifyTenant, notifyTenants, sendEmail } from "@/lib/notify";
 import { saveUpload } from "@/lib/storage";
 import { completePayment, failPayment } from "@/lib/payments";
 import { createLeaseInvoice, generateInvoicesForPeriod, reallocate, dueDateFor } from "@/lib/billing";
@@ -402,7 +402,7 @@ export async function createNoticeAction(fd: FormData) {
       const bal = await overdueByTenant();
       targets = targets.filter((id) => (bal.get(id) ?? 0) > 0);
     }
-    await Promise.all(targets.map((id) => notifyTenant(id, { title: `Notice: ${n.title}`, body: n.message.slice(0, 300), link: "/tenant/notices", email: true })));
+    await notifyTenants(targets, { title: `Notice: ${n.title}`, body: n.message.slice(0, 300), link: "/tenant/notices", email: true });
     await audit(user.id, "NOTICE_PUBLISHED", `Notice:${n.id}`, `${n.title} → ${targets.length} tenants`);
   }, "Notice published and tenants notified");
 }

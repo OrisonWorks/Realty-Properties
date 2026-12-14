@@ -52,6 +52,29 @@ export async function notifyTenant(tenantId: string, n: Note) {
   }
 }
 
+/** Runs fn over items a few at a time, so large sends never exhaust the DB pool or SMTP server. */
+async function inBatches<T>(items: T[], size: number, fn: (item: T) => Promise<unknown>) {
+  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(fn));
+}
+
+/**
+ * Same as notifyTenant for many tenants at once (e.g. a property notice): one query for the
+ * recipients and one insert for all notifications, then emails in small batches.
+ */
+export async function notifyTenants(tenantIds: string[], n: Note) {
+  if (!tenantIds.length) return;
+  const users = await db.user.findMany({ where: { tenantId: { in: tenantIds } }, select: { id: true, email: true, tenantId: true } });
+  if (users.length) await db.notification.createMany({ data: users.map((u) => ({ userId: u.id, title: n.title, body: n.body, link: n.link })) });
+  if (!n.email) return;
+  const withLogin = new Set(users.map((u) => u.tenantId));
+  const noLogin = await db.tenant.findMany({ where: { id: { in: tenantIds.filter((id) => !withLogin.has(id)) }, email: { not: "" } }, select: { email: true } });
+  const mails = [
+    ...users.map((u) => ({ to: u.email, text: `${n.body}\n\n${process.env.APP_URL ?? ""}${n.link ?? ""}` })),
+    ...noLogin.map((t) => ({ to: t.email, text: n.body })),
+  ];
+  await inBatches(mails, 5, (m) => sendEmail(m.to, n.title, m.text));
+}
+
 /** Notify every active system administrator. */
 export async function notifyAdmins(n: Note) {
   const admins = await db.user.findMany({ where: { role: "ADMIN", active: true } });
