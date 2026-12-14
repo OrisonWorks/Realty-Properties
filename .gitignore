@@ -49,3 +49,10 @@ next-env.d.ts
 .vercel
 .env*
 !.env.example
+
+# tutorial video tooling: local database, recordings and output
+/training/node_modules
+/training/.pg
+/training/.recordings
+/training/videos
+/training/server.log
