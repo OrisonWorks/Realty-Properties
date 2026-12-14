@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import {
   Menu, LayoutDashboard, Store, FileText, CreditCard, Bell, LogOut, Building2, Wallet, MessagesSquare,
-  BarChart3, Settings, UserCircle2, ChevronDown, Users, Landmark, ArrowLeft, X, ClipboardCheck,
+  BarChart3, Settings, UserCircle2, ChevronDown, Users, Landmark, ArrowLeft, X, ClipboardCheck, CirclePlay,
 } from "lucide-react";
 import { Logo, Swoosh } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -14,7 +14,7 @@ import { logoutAction } from "@/lib/actions/auth";
 const ICONS = {
   dashboard: LayoutDashboard, store: Store, file: FileText, card: CreditCard, bell: Bell, building: Building2,
   wallet: Wallet, messages: MessagesSquare, chart: BarChart3, settings: Settings, users: Users, landmark: Landmark,
-  back: ArrowLeft, approvals: ClipboardCheck,
+  back: ArrowLeft, approvals: ClipboardCheck, help: CirclePlay,
 };
 export type IconName = keyof typeof ICONS;
 export type NavItem = { href: string; label: string; icon: IconName; exact?: boolean; badge?: number; divider?: boolean };

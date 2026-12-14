@@ -13,6 +13,7 @@ export default async function TenantLayout({ children }: { children: React.React
     { href: "/tenant/account", label: "Account Details", icon: "file" },
     { href: "/tenant/pay", label: "Make Payment", icon: "card" },
     { href: "/tenant/notices", label: "Notices & Queries", icon: "bell" },
+    { href: "/tenant/help", label: "Help & Tutorials", icon: "help", divider: true },
   ];
   return (
     <AppShell nav={nav} userName={`Welcome, ${tenant.businessName}`} roleLabel="Tenant" unread={unread}>

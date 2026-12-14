@@ -22,6 +22,7 @@ export default async function ManagerLayout({ children }: { children: React.Reac
     { href: "/manager/reports", label: "Reports and Compliances", icon: "chart" },
     { href: "/manager/approvals", label: "Approvals", icon: "approvals", badge: pendingApprovals },
     ...(user.role === "ADMIN" ? [{ href: "/manager/settings", label: "Settings", icon: "settings" } as NavItem] : []),
+    { href: "/manager/help", label: "Help & Tutorials", icon: "help", divider: true },
   ];
   return (
     <AppShell nav={nav} userName={user.name} roleLabel={label(user.role)} unread={unread}>

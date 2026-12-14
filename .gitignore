@@ -56,3 +56,5 @@ next-env.d.ts
 /training/.recordings
 /training/videos
 /training/server.log
+/training/*.log
+/training/.db.log

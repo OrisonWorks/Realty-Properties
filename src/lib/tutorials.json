@@ -1,0 +1,178 @@
+{
+  "A01": {
+    "code": "A01",
+    "title": "Settings for system administrators",
+    "summary": "Company details and the ten settings sections",
+    "role": "admin",
+    "file": "A01-admin-settings-overview.mp4",
+    "seconds": 60
+  },
+  "A02": {
+    "code": "A02",
+    "title": "Managing users and resetting passwords",
+    "summary": "Add staff, change roles and reset passwords",
+    "role": "admin",
+    "file": "A02-admin-users-and-password-resets.mp4",
+    "seconds": 66
+  },
+  "A03": {
+    "code": "A03",
+    "title": "Automation, data exports and the audit log",
+    "summary": "Reminders, invoicing rules, backups and activity history",
+    "role": "admin",
+    "file": "A03-admin-automation-data-and-audit.mp4",
+    "seconds": 59
+  },
+  "C01": {
+    "code": "C01",
+    "title": "Signing in and finding your way around",
+    "summary": "One sign-in page for tenants, managers and administrators",
+    "role": "everyone",
+    "file": "C01-signing-in-and-finding-your-way.mp4",
+    "seconds": 104
+  },
+  "C02": {
+    "code": "C02",
+    "title": "Resetting a forgotten password",
+    "summary": "Get a reset link by email and choose a new password",
+    "role": "everyone",
+    "file": "C02-resetting-a-forgotten-password.mp4",
+    "seconds": 80
+  },
+  "M01": {
+    "code": "M01",
+    "title": "The property manager dashboard",
+    "summary": "Your portfolio, queries and collections at a glance",
+    "role": "manager",
+    "file": "M01-manager-dashboard.mp4",
+    "seconds": 45
+  },
+  "M02": {
+    "code": "M02",
+    "title": "Finding and adding properties",
+    "summary": "Search the portfolio and register a new property",
+    "role": "manager",
+    "file": "M02-manager-properties.mp4",
+    "seconds": 57
+  },
+  "M03": {
+    "code": "M03",
+    "title": "A property's page: shops and units",
+    "summary": "Edit property details and manage its shops",
+    "role": "manager",
+    "file": "M03-manager-property-shops-and-units.mp4",
+    "seconds": 57
+  },
+  "M04": {
+    "code": "M04",
+    "title": "Adding a tenant and their lease",
+    "summary": "Onboard a business and give them portal access",
+    "role": "manager",
+    "file": "M04-manager-adding-a-tenant-and-lease.mp4",
+    "seconds": 68
+  },
+  "M05": {
+    "code": "M05",
+    "title": "Working with a tenant's account",
+    "summary": "Payments, invoices, notices, queries and leases",
+    "role": "manager",
+    "file": "M05-manager-tenant-profile.mp4",
+    "seconds": 92
+  },
+  "M06": {
+    "code": "M06",
+    "title": "A property's finances and compliance",
+    "summary": "Income, expenses and statutory compliance records",
+    "role": "manager",
+    "file": "M06-manager-finances-and-compliance.mp4",
+    "seconds": 78
+  },
+  "M07": {
+    "code": "M07",
+    "title": "Publishing notices to tenants",
+    "summary": "Reach all tenants of a property, or only those in arrears",
+    "role": "manager",
+    "file": "M07-manager-publishing-notices.mp4",
+    "seconds": 53
+  },
+  "M08": {
+    "code": "M08",
+    "title": "Accounts: confirming transfers and billing",
+    "summary": "Confirm bank transfers, track collections and run billing",
+    "role": "manager",
+    "file": "M08-manager-accounts-and-bank-transfers.mp4",
+    "seconds": 55
+  },
+  "M09": {
+    "code": "M09",
+    "title": "Approving tenant change requests",
+    "summary": "Business name, type and sign-in email changes",
+    "role": "manager",
+    "file": "M09-manager-approvals.mp4",
+    "seconds": 39
+  },
+  "M10": {
+    "code": "M10",
+    "title": "Answering tenant queries",
+    "summary": "Reply, prioritise and resolve",
+    "role": "manager",
+    "file": "M10-manager-answering-queries.mp4",
+    "seconds": 40
+  },
+  "M11": {
+    "code": "M11",
+    "title": "Reports and compliance",
+    "summary": "Portfolio performance and downloadable reports",
+    "role": "manager",
+    "file": "M11-manager-reports-and-compliance.mp4",
+    "seconds": 30
+  },
+  "T01": {
+    "code": "T01",
+    "title": "Your tenant dashboard",
+    "summary": "Shops, balance, payments and notices at a glance",
+    "role": "tenant",
+    "file": "T01-tenant-dashboard.mp4",
+    "seconds": 54
+  },
+  "T02": {
+    "code": "T02",
+    "title": "Keeping your details up to date",
+    "summary": "Contact details, password, business changes and sales figures",
+    "role": "tenant",
+    "file": "T02-tenant-my-details.mp4",
+    "seconds": 87
+  },
+  "T03": {
+    "code": "T03",
+    "title": "Invoices, receipts and your statement",
+    "summary": "Check your balance and download your documents",
+    "role": "tenant",
+    "file": "T03-tenant-account-details.mp4",
+    "seconds": 66
+  },
+  "T04": {
+    "code": "T04",
+    "title": "Paying by mobile money or card",
+    "summary": "Pay online and get your receipt straight away",
+    "role": "tenant",
+    "file": "T04-tenant-pay-by-mobile-money-or-card.mp4",
+    "seconds": 64
+  },
+  "T05": {
+    "code": "T05",
+    "title": "Paying by bank transfer",
+    "summary": "Get the bank details and the reference to quote",
+    "role": "tenant",
+    "file": "T05-tenant-pay-by-bank-transfer.mp4",
+    "seconds": 53
+  },
+  "T06": {
+    "code": "T06",
+    "title": "Reading notices and lodging queries",
+    "summary": "Stay informed and raise issues with property management",
+    "role": "tenant",
+    "file": "T06-tenant-notices-and-queries.mp4",
+    "seconds": 61
+  }
+}

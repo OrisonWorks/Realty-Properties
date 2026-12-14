@@ -36,6 +36,21 @@ npm run build; npx next start -p 3200 *> training\server.log
 cd training; $env:TRAINING_SERVER_LOG = "$PWD\server.log"; node record.mjs
 ```
 
+Or do steps 1–4 in one go from Git Bash (fresh database, throwaway secrets, cleans up after):
+`cd training; bash record-all.sh` (add `--no-build` to reuse the last build, or video codes to record only some).
+
+## Publish to the portal
+
+The **Help & Tutorials** page (`/tenant/help`, `/manager/help`) plays the videos from
+`public/tutorials/` and lists them from `src/lib/tutorials.json`. After recording:
+
+```powershell
+Copy-Item training\videos\*.mp4 public\tutorials\; Copy-Item training\videos\index.json src\lib\tutorials.json
+```
+
+then commit and push; Vercel deploys them with the app. Each role sees only its own videos
+(admins see all). The files are public static URLs, so keep them to demonstration data.
+
 Notes:
 
 - Always start from `db.mjs --fresh` and a new seed when recording everything: the videos run
