@@ -43,6 +43,22 @@ export function getProvider() {
   return PROVIDERS[process.env.PAYMENT_PROVIDER || "sandbox"] ?? sandbox;
 }
 
+/**
+ * Whether tenants are offered card and mobile money. True when a real provider is registered and
+ * selected, or when the sandbox is allowed: in development, or with ALLOW_SANDBOX_PAYMENTS=true
+ * (training copies). Otherwise, as on the live site until a gateway is integrated, the sandbox would
+ * let a tenant "pay" without money moving, so only bank transfer is offered.
+ */
+export function onlinePaymentsEnabled() {
+  const name = process.env.PAYMENT_PROVIDER || "sandbox";
+  if (name !== "sandbox") return name in PROVIDERS;
+  return sandboxPaymentsAllowed();
+}
+
+export function sandboxPaymentsAllowed() {
+  return process.env.ALLOW_SANDBOX_PAYMENTS === "true" || process.env.NODE_ENV !== "production";
+}
+
 /** Marks a payment completed (idempotent), issues a receipt number, re-allocates and notifies. */
 export async function completePayment(paymentId: string, opts: { providerRef?: string; byUserId?: string } = {}) {
   const p = await db.payment.findUniqueOrThrow({ where: { id: paymentId } });

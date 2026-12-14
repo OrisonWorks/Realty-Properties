@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { zmw } from "@/lib/format";
 import { SubmitButton } from "@/components/SubmitButton";
 import { sandboxCompleteAction } from "@/lib/actions/tenant";
+import { sandboxPaymentsAllowed } from "@/lib/payments";
 
 export const metadata = { title: "Secure Checkout" };
 
@@ -15,7 +16,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
   const p = await db.payment.findFirst({ where: { id, tenantId: tenant.id } });
   if (!p) notFound();
   if (p.status === "COMPLETED") redirect(`/tenant/pay/done/${p.id}`);
-  if (p.status !== "PENDING") redirect("/tenant/pay");
+  if (p.status !== "PENDING" || !sandboxPaymentsAllowed()) redirect("/tenant/pay");
   const mobile = p.method === "MOBILE_MONEY";
 
   return (

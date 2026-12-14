@@ -6,6 +6,7 @@ import { BalanceBadge } from "@/components/BalanceBadge";
 import { noticesForTenant, tenantLeases } from "@/lib/queries";
 import { db } from "@/lib/db";
 import { fmtDate, zmw } from "@/lib/format";
+import { onlinePaymentsEnabled } from "@/lib/payments";
 import { BuildingArt, StatusBadge } from "@/components/ui";
 
 export const metadata = { title: "Dashboard" };
@@ -57,7 +58,7 @@ export default async function TenantDashboard() {
 
           {/* Pay */}
           <Tile icon={<CreditCard className="h-9 w-9" />} title="Payment Prompts" sub="Make your payment promptly." href="/tenant/pay" cta="Make Payment">
-            <p className="text-center text-xs text-muted">Visa · Bank Transfer · MTN / Airtel Mobile Money</p>
+            <p className="text-center text-xs text-muted">{onlinePaymentsEnabled() ? "Visa · Bank Transfer · MTN / Airtel Mobile Money" : "Bank Transfer"}</p>
           </Tile>
 
           {/* Notices */}

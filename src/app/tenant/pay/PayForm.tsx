@@ -7,13 +7,14 @@ import { SubmitButton } from "@/components/SubmitButton";
 
 const fmt = (n: number) => `ZMW ${n.toLocaleString("en-ZM", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export function PayForm({ balance, currentAmount, currentLabel, defaultReference, phone }: { balance: number; currentAmount: number; currentLabel: string; defaultReference: string; phone: string }) {
+export function PayForm({ balance, currentAmount, currentLabel, defaultReference, phone, online }: { balance: number; currentAmount: number; currentLabel: string; defaultReference: string; phone: string; online: boolean }) {
   const [choice, setChoice] = useState(balance > 0 ? "full" : "current");
-  const [method, setMethod] = useState<"VISA" | "BANK_TRANSFER" | "MOBILE_MONEY" | "">("");
+  // With card and mobile money unavailable, bank transfer is the only method: preselect it.
+  const [method, setMethod] = useState<"VISA" | "BANK_TRANSFER" | "MOBILE_MONEY" | "">(online ? "" : "BANK_TRANSFER");
   const [other, setOther] = useState("");
   const amount = choice === "full" ? balance : choice === "current" ? currentAmount : Number(other) || 0;
 
-  const methods = [
+  const allMethods = [
     { k: "VISA", title: "Pay with Visa", sub: "Debit or Credit Card", icon: <span className="text-2xl font-black text-[#1a1f71] italic">VISA</span> },
     { k: "BANK_TRANSFER", title: "Bank Transfer", sub: "Use our bank details", icon: <Landmark className="h-8 w-8 text-brand" /> },
     {
@@ -28,6 +29,7 @@ export function PayForm({ balance, currentAmount, currentLabel, defaultReference
       ),
     },
   ] as const;
+  const methods = online ? allMethods : allMethods.filter((m) => m.k === "BANK_TRANSFER");
 
   return (
     <form action={startPaymentAction} className="card overflow-hidden">
@@ -69,7 +71,7 @@ export function PayForm({ balance, currentAmount, currentLabel, defaultReference
 
         <div>
           <h3 className="mb-3 flex items-center gap-2 font-bold text-brand"><span className="grid h-6 w-6 place-items-center rounded-full bg-brand text-xs text-white">2</span> Choose Payment Method</h3>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className={`grid gap-3 ${methods.length > 1 ? "sm:grid-cols-3" : "sm:max-w-56"}`}>
             {methods.map((m) => (
               <button
                 type="button"
@@ -84,6 +86,7 @@ export function PayForm({ balance, currentAmount, currentLabel, defaultReference
               </button>
             ))}
           </div>
+          {!online && <p className="mt-3 text-xs text-muted">Card and mobile money payments are coming soon. For now, please pay by bank transfer.</p>}
           {method === "MOBILE_MONEY" && (
             <label className="mt-4 block">
               <span className="label flex items-center gap-1"><Smartphone className="h-3.5 w-3.5" /> Mobile money number *</span>

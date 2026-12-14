@@ -4,7 +4,7 @@ import { db, nextRef } from "@/lib/db";
 import { requireTenant } from "@/lib/auth";
 import { notifyStaff } from "@/lib/notify";
 import { audit } from "@/lib/audit";
-import { getProvider, completePayment, failPayment } from "@/lib/payments";
+import { getProvider, completePayment, failPayment, onlinePaymentsEnabled, sandboxPaymentsAllowed } from "@/lib/payments";
 import { tenantBalance } from "@/lib/billing";
 import { attempt, go, str, num, need, UserError } from "./util";
 
@@ -115,6 +115,7 @@ export async function startPaymentAction(fd: FormData) {
 
     const method = str(fd, "method");
     if (!["VISA", "BANK_TRANSFER", "MOBILE_MONEY"].includes(method)) throw new UserError("Choose a payment method");
+    if (method !== "BANK_TRANSFER" && !onlinePaymentsEnabled()) throw new UserError("Card and mobile money payments are not available yet. Please pay by bank transfer.");
     const reference = need(str(fd, "reference"), "Payment reference");
     const phone = str(fd, "phone");
     if (method === "MOBILE_MONEY" && !/^\+?\d[\d\s]{8,14}$/.test(phone)) throw new UserError("Enter the mobile money number to charge");
@@ -138,7 +139,7 @@ export async function startPaymentAction(fd: FormData) {
 /** Sandbox gateway confirmation (only active when PAYMENT_PROVIDER=sandbox). */
 export async function sandboxCompleteAction(fd: FormData) {
   const { tenant } = await requireTenant();
-  if ((process.env.PAYMENT_PROVIDER || "sandbox") !== "sandbox") go("/tenant/pay", { error: "Sandbox payments are disabled" });
+  if ((process.env.PAYMENT_PROVIDER || "sandbox") !== "sandbox" || !sandboxPaymentsAllowed()) go("/tenant/pay", { error: "Sandbox payments are disabled" });
   const id = str(fd, "paymentId");
   const p = await db.payment.findFirst({ where: { id, tenantId: tenant.id } });
   if (!p) go("/tenant/pay", { error: "Payment not found" });

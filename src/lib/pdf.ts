@@ -3,6 +3,7 @@ import PDFDocument from "pdfkit";
 import { fmtDate, fmtPeriod, zmw, label } from "./format";
 import type { Settings } from "./settings";
 import type { StatementLine } from "./billing";
+import { onlinePaymentsEnabled } from "./payments";
 
 const BLUE = "#0b2a7a";
 const RED = "#c8102e";
@@ -140,7 +141,7 @@ export function invoicePdf(
     doc.y = ty + 20;
     doc.font("Helvetica-Bold").fontSize(10).fillColor(BLUE).text("How to pay", 48);
     doc.font("Helvetica").fontSize(9).fillColor("#111").text(
-      `Pay online via the tenant portal (Visa or Mobile Money – MTN / Airtel), or by bank transfer:\n${s.bankDetails}\nPlease use the invoice number ${inv.number} as your payment reference.`,
+      `${onlinePaymentsEnabled() ? "Pay online via the tenant portal (Visa or Mobile Money – MTN / Airtel), or by bank transfer" : "Pay by bank transfer"}:\n${s.bankDetails}\nPlease use the invoice number ${inv.number} as your payment reference.`,
       { width: 499 },
     );
   });

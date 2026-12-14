@@ -67,7 +67,7 @@ Schedule it once a day, for example with Windows Task Scheduler, cron, or your h
 
 ## Payments: going live
 
-The app ships with a **sandbox gateway**, so the whole flow works for demos with no real money involved. To take real card and mobile money payments:
+The app ships with a **sandbox gateway**, so the whole flow works for demos with no real money involved. In a production build the sandbox is switched off: tenants see only bank transfer, and the Visa and mobile money options are hidden. Set `ALLOW_SANDBOX_PAYMENTS=true` to show them on a training or demo copy, never on the live site. To take real card and mobile money payments:
 
 1. Pick a Zambian gateway that supports Visa and MTN/Airtel mobile money (for example DPO Pay, Flutterwave or Lenco).
 2. Implement the `PaymentProvider` interface in `src/lib/payments.ts`. You need `initiate()` (which returns the gateway checkout URL) and `verifyWebhook()`. Register the provider in `PROVIDERS`.

@@ -7,6 +7,7 @@ import { tenantLeases } from "@/lib/queries";
 import { fmtDate, fmtPeriod, periodOf, zmw } from "@/lib/format";
 import { PageHeader } from "@/components/ui";
 import { PayForm } from "./PayForm";
+import { onlinePaymentsEnabled } from "@/lib/payments";
 
 export const metadata = { title: "Make Payment" };
 
@@ -47,6 +48,7 @@ export default async function PayPage() {
         currentLabel={`Current Period Only (${fmtPeriod(period)})`}
         defaultReference={`Rent – ${fmtPeriod(period)}`}
         phone={tenant.primaryPhone}
+        online={onlinePaymentsEnabled()}
       />
     </>
   );

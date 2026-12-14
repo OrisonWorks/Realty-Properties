@@ -11,7 +11,7 @@ if [[ "${1:-}" == "--no-build" ]]; then BUILD=0; shift; fi
 
 L="postgresql://postgres:training@localhost:5433/realty_training"
 export DATABASE_URL=$L DATABASE_URL_UNPOOLED=$L POSTGRES_PRISMA_URL=$L POSTGRES_URL_NON_POOLING=$L
-export BLOB_READ_WRITE_TOKEN="" SMTP_HOST="" PAYMENT_PROVIDER=sandbox APP_URL=http://localhost:3200
+export BLOB_READ_WRITE_TOKEN="" SMTP_HOST="" PAYMENT_PROVIDER=sandbox ALLOW_SANDBOX_PAYMENTS=true APP_URL=http://localhost:3200
 # Throwaway secrets for the local copy only (a fresh clone has no .env.local to supply them).
 export SESSION_SECRET="training-only-session-secret-$(date +%s)-0123456789abcdef"
 export CRON_SECRET="training-only-cron-secret"

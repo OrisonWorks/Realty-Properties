@@ -4,6 +4,7 @@ import { Settings, Users, ShieldCheck, Building2, ClipboardList, Bell, FileText,
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSettings, flag } from "@/lib/settings";
+import { onlinePaymentsEnabled } from "@/lib/payments";
 import { fmtDateTime, label } from "@/lib/format";
 import { PageHeader, StatRow, Stat, Card, Field, StatusBadge, Empty, Badge, Pager } from "@/components/ui";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -152,7 +153,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
                   <dt><b>Payment gateway</b><div className="text-xs text-muted">Visa / Mobile Money (MTN, Airtel). Set PAYMENT_PROVIDER and keys in the server environment.</div></dt>
-                  <dd>{(process.env.PAYMENT_PROVIDER || "sandbox") === "sandbox" ? <Badge tone="amber">Sandbox (test mode)</Badge> : <Badge tone="green">{process.env.PAYMENT_PROVIDER}</Badge>}</dd>
+                  <dd>{!onlinePaymentsEnabled() ? <Badge tone="amber">Not connected (card and mobile money hidden)</Badge> : (process.env.PAYMENT_PROVIDER || "sandbox") === "sandbox" ? <Badge tone="amber">Sandbox (test mode)</Badge> : <Badge tone="green">{process.env.PAYMENT_PROVIDER}</Badge>}</dd>
                 </div>
                 <div className="flex items-center justify-between rounded-lg bg-slate-50 px-4 py-3">
                   <dt><b>Email (SMTP)</b><div className="text-xs text-muted">Tenant notifications, receipts and reminders.</div></dt>
