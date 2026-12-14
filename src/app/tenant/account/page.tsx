@@ -1,3 +1,4 @@
+import { Fragment, Suspense } from "react";
 import Link from "next/link";
 import { Calendar, CreditCard, Download, FileText, Receipt, BarChart3, Store, Maximize2, Clock, Info } from "lucide-react";
 import { requireTenant } from "@/lib/auth";
@@ -37,9 +38,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   ]);
   const receipts = payments.filter((p) => p.status === "COMPLETED");
   const q = (t: string) => `/tenant/account?tab=${t}&months=${months}`;
+  // This page is large and streams in several chunks; a Suspense boundary lets hydration wait for them
+  // instead of failing with React error #418. Not on Payment History: a form inside a Suspense boundary
+  // makes Next stall the redirect back to the same page after submitting (button stuck on "Please wait…").
+  const PageBoundary = tab === "payments" ? Fragment : Suspense;
 
   return (
-    <>
+    <PageBoundary>
       <PageHeader title="Account Details" subtitle="View your invoices, receipts and statement of account." />
 
       <div className="card mb-4 flex flex-wrap items-center gap-x-8 gap-y-2 px-5 py-3 text-sm">
@@ -158,6 +163,6 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <a href={`/api/docs/statement?months=${months}`} className="btn-primary"><Download className="h-4 w-4" /> Download {months}-Month Statement</a>
         </div>
       </div>
-    </>
+    </PageBoundary>
   );
 }
