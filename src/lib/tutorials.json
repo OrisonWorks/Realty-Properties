@@ -5,7 +5,7 @@
     "summary": "Company details and the ten settings sections",
     "role": "admin",
     "file": "A01-admin-settings-overview.mp4",
-    "seconds": 60
+    "seconds": 58
   },
   "A02": {
     "code": "A02",
@@ -13,7 +13,7 @@
     "summary": "Add staff, change roles and reset passwords",
     "role": "admin",
     "file": "A02-admin-users-and-password-resets.mp4",
-    "seconds": 66
+    "seconds": 71
   },
   "A03": {
     "code": "A03",
@@ -21,7 +21,7 @@
     "summary": "Reminders, invoicing rules, backups and activity history",
     "role": "admin",
     "file": "A03-admin-automation-data-and-audit.mp4",
-    "seconds": 59
+    "seconds": 60
   },
   "C01": {
     "code": "C01",
@@ -29,7 +29,7 @@
     "summary": "One sign-in page for tenants, managers and administrators",
     "role": "everyone",
     "file": "C01-signing-in-and-finding-your-way.mp4",
-    "seconds": 104
+    "seconds": 87
   },
   "C02": {
     "code": "C02",
@@ -37,7 +37,7 @@
     "summary": "Get a reset link by email and choose a new password",
     "role": "everyone",
     "file": "C02-resetting-a-forgotten-password.mp4",
-    "seconds": 80
+    "seconds": 58
   },
   "M01": {
     "code": "M01",
@@ -45,7 +45,7 @@
     "summary": "Your portfolio, queries and collections at a glance",
     "role": "manager",
     "file": "M01-manager-dashboard.mp4",
-    "seconds": 45
+    "seconds": 46
   },
   "M02": {
     "code": "M02",
@@ -53,7 +53,7 @@
     "summary": "Search the portfolio and register a new property",
     "role": "manager",
     "file": "M02-manager-properties.mp4",
-    "seconds": 57
+    "seconds": 50
   },
   "M03": {
     "code": "M03",
@@ -61,7 +61,7 @@
     "summary": "Edit property details and manage its shops",
     "role": "manager",
     "file": "M03-manager-property-shops-and-units.mp4",
-    "seconds": 57
+    "seconds": 51
   },
   "M04": {
     "code": "M04",
@@ -69,7 +69,7 @@
     "summary": "Onboard a business and give them portal access",
     "role": "manager",
     "file": "M04-manager-adding-a-tenant-and-lease.mp4",
-    "seconds": 68
+    "seconds": 64
   },
   "M05": {
     "code": "M05",
@@ -77,7 +77,7 @@
     "summary": "Payments, invoices, notices, queries and leases",
     "role": "manager",
     "file": "M05-manager-tenant-profile.mp4",
-    "seconds": 92
+    "seconds": 84
   },
   "M06": {
     "code": "M06",
@@ -85,7 +85,7 @@
     "summary": "Income, expenses and statutory compliance records",
     "role": "manager",
     "file": "M06-manager-finances-and-compliance.mp4",
-    "seconds": 78
+    "seconds": 65
   },
   "M07": {
     "code": "M07",
@@ -93,7 +93,7 @@
     "summary": "Reach all tenants of a property, or only those in arrears",
     "role": "manager",
     "file": "M07-manager-publishing-notices.mp4",
-    "seconds": 53
+    "seconds": 54
   },
   "M08": {
     "code": "M08",
@@ -101,7 +101,7 @@
     "summary": "Confirm bank transfers, track collections and run billing",
     "role": "manager",
     "file": "M08-manager-accounts-and-bank-transfers.mp4",
-    "seconds": 55
+    "seconds": 54
   },
   "M09": {
     "code": "M09",
@@ -109,7 +109,7 @@
     "summary": "Business name, type and sign-in email changes",
     "role": "manager",
     "file": "M09-manager-approvals.mp4",
-    "seconds": 39
+    "seconds": 31
   },
   "M10": {
     "code": "M10",
@@ -117,7 +117,7 @@
     "summary": "Reply, prioritise and resolve",
     "role": "manager",
     "file": "M10-manager-answering-queries.mp4",
-    "seconds": 40
+    "seconds": 37
   },
   "M11": {
     "code": "M11",
@@ -125,7 +125,7 @@
     "summary": "Portfolio performance and downloadable reports",
     "role": "manager",
     "file": "M11-manager-reports-and-compliance.mp4",
-    "seconds": 30
+    "seconds": 29
   },
   "T01": {
     "code": "T01",
@@ -133,7 +133,7 @@
     "summary": "Shops, balance, payments and notices at a glance",
     "role": "tenant",
     "file": "T01-tenant-dashboard.mp4",
-    "seconds": 47
+    "seconds": 48
   },
   "T02": {
     "code": "T02",
@@ -141,7 +141,7 @@
     "summary": "Contact details, password, business changes and sales figures",
     "role": "tenant",
     "file": "T02-tenant-my-details.mp4",
-    "seconds": 87
+    "seconds": 72
   },
   "T03": {
     "code": "T03",
@@ -149,7 +149,7 @@
     "summary": "Check your balance and download your documents",
     "role": "tenant",
     "file": "T03-tenant-account-details.mp4",
-    "seconds": 66
+    "seconds": 61
   },
   "T04": {
     "code": "T04",
@@ -157,7 +157,7 @@
     "summary": "Choose the amount, get the bank details and the reference to quote",
     "role": "tenant",
     "file": "T04-tenant-making-a-payment.mp4",
-    "seconds": 73
+    "seconds": 65
   },
   "T05": {
     "code": "T05",
@@ -165,7 +165,7 @@
     "summary": "Follow a bank transfer until it is confirmed and receipted",
     "role": "tenant",
     "file": "T05-tenant-tracking-a-bank-transfer.mp4",
-    "seconds": 50
+    "seconds": 49
   },
   "T06": {
     "code": "T06",

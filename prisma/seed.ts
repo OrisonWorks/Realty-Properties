@@ -154,12 +154,13 @@ async function main() {
         const paidAt = new Date(y, m - 1, day, 11);
         if (last && (paidAt > now || rand() < 0.15)) pay = false; // current month: not everyone has paid yet
         if (!pay || paidAt > now) continue;
+        rand(); // was a random payment method; kept so the rest of the demo data stays the same
         await db.payment.create({
           data: {
             receiptNo: `RCT-${paidAt.getFullYear()}-${pad(++rctNo)}`,
             tenantId: tenant.id,
             amount,
-            method: pick(["BANK_TRANSFER", "MOBILE_MONEY", "VISA", "BANK_TRANSFER"]),
+            method: "BANK_TRANSFER", // card and mobile money aren't offered until a payment provider is connected
             channel: "ONLINE",
             reference: `Rent – ${period}`,
             status: "COMPLETED",
